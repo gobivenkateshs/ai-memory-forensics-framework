@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Memory Forensics Framework</title>
+<link rel="stylesheet" href="/static/css/main.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-name">MemForensics</div>
+      <div class="brand-ver">v2.1 · AI-Enhanced</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active" data-page="analyze">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      Analyze
+    </a>
+    <a href="#" class="nav-item" data-page="results">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 12h6M9 15h4"/></svg>
+      Results
+    </a>
+    <a href="#" class="nav-item" data-page="processes">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      Processes
+    </a>
+    <a href="#" class="nav-item" data-page="iocs">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      IOCs
+    </a>
+    <a href="#" class="nav-item" data-page="timeline">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Timeline
+    </a>
+    <a href="#" class="nav-item" data-page="mitre">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      MITRE ATT&CK
+    </a>
+    <a href="#" class="nav-item" data-page="report">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Report
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="status-dot" id="status-dot"></div>
+    <span id="status-label">Ready</span>
+  </div>
+</aside>
+
+<!-- Main -->
+<main class="main">
+  <!-- Header -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 class="page-title" id="page-title">Memory Analysis</h1>
+      <span class="page-sub" id="page-sub">Upload or provide a path to a Windows memory dump</span>
+    </div>
+    <div class="topbar-right">
+      <div class="job-badge" id="job-badge" style="display:none">
+        <span class="job-dot"></span>
+        <span id="job-id-label">Job: —</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══ PAGE: Analyze ══ -->
+  <section class="page active" id="page-analyze">
+    <div class="analyze-grid">
+      <!-- Upload card -->
+      <div class="card upload-card">
+        <div class="card-header">
+          <span class="card-title">Memory Dump Input</span>
+          <span class="badge badge-blue">Step 1</span>
+        </div>
+        <div class="card-body">
+          <div class="tab-row">
+            <button class="tab-btn active" data-tab="upload">File Upload</button>
+            <button class="tab-btn" data-tab="path">File Path</button>
+          </div>
+
+          <div class="tab-panel active" id="tab-upload">
+            <div class="drop-zone" id="drop-zone">
+              <div class="drop-icon">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <div class="drop-text">Drop <code>.raw</code>, <code>.dmp</code>, <code>.mem</code>, <code>.vmem</code> file here</div>
+              <div class="drop-sub">or click to browse</div>
+              <input type="file" id="file-input" accept=".raw,.dmp,.mem,.vmem,.bin,.img" hidden>
+            </div>
+            <div class="file-selected" id="file-selected" style="display:none">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
+              <span id="file-name">—</span>
+              <span id="file-size" class="muted"></span>
+              <button class="clear-file" id="clear-file">×</button>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="tab-path">
+            <label class="field-label">Absolute path to memory dump</label>
+            <input type="text" id="path-input" class="text-input" placeholder="e.g. /home/user/evidence/dump.raw or C:\captures\mem.dmp">
+            <div class="field-hint">The file must be readable by the server process.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Options card -->
+      <div class="card options-card">
+        <div class="card-header">
+          <span class="card-title">Analysis Options</span>
+          <span class="badge badge-purple">Step 2</span>
+        </div>
+        <div class="card-body">
+          <label class="field-label">VirusTotal API Key <span class="optional">(optional)</span></label>
+          <input type="password" id="vt-key" class="text-input" placeholder="Enter your VT API key for hash lookups">
+          <div class="field-hint">Leave blank to skip cloud reputation check.</div>
+
+          <div class="divider"></div>
+
+          <div class="module-list">
+            <div class="module-item">
+              <div class="module-dot green"></div>
+              <div>
+                <div class="module-name">Memory Parser</div>
+                <div class="module-desc">Volatility 3 artifact extraction</div>
+              </div>
+              <span class="badge badge-green">Active</span>
+            </div>
+            <div class="module-item">
+              <div class="module-dot green"></div>
+              <div>
+                <div class="module-name">Process Analyzer</div>
+                <div class="module-desc">Parent-child heuristics</div>
+              </div>
+              <span class="badge badge-green">Active</span>
+            </div>
+            <div class="module-item">
+              <div class="module-dot purple"></div>
+              <div>
+                <div class="module-name">AI Detection Engine</div>
+                <div class="module-desc">Isolation Forest + rules</div>
+              </div>
+              <span class="badge badge-purple">AI</span>
+            </div>
+            <div class="module-item">
+              <div class="module-dot amber"></div>
+              <div>
+                <div class="module-name">Malware Scanner</div>
+                <div class="module-desc">YARA rule matching</div>
+              </div>
+              <span class="badge badge-amber">YARA</span>
+            </div>
+            <div class="module-item">
+              <div class="module-dot red"></div>
+              <div>
+                <div class="module-name">IOC Extractor</div>
+                <div class="module-desc">IPs, domains, paths, registry</div>
+              </div>
+              <span class="badge badge-red">IOC</span>
+            </div>
+            <div class="module-item">
+              <div class="module-dot blue"></div>
+              <div>
+                <div class="module-name">Timeline Engine</div>
+                <div class="module-desc">Chronological reconstruction</div>
+              </div>
+              <span class="badge badge-blue">TL</span>
+            </div>
+            <div class="module-item">
+              <div class="module-dot green"></div>
+              <div>
+                <div class="module-name">Report Generator</div>
+                <div class="module-desc">PDF forensic report</div>
+              </div>
+              <span class="badge badge-green">PDF</span>
+            </div>
+          </div>
+
+          <button class="analyze-btn" id="analyze-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Run Full Analysis
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="card progress-card" id="progress-card" style="display:none">
+      <div class="card-header">
+        <span class="card-title">Analysis Progress</span>
+        <span class="badge badge-amber" id="progress-status-badge">Running</span>
+      </div>
+      <div class="card-body">
+        <div class="progress-stage" id="progress-stage">Initializing...</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+        <div class="progress-pct" id="progress-pct">0%</div>
+        <div class="pipeline-steps" id="pipeline-steps">
+          <div class="pipe-step" data-stage="0"><div class="pipe-dot"></div><div class="pipe-label">Parse</div></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step" data-stage="1"><div class="pipe-dot"></div><div class="pipe-label">Processes</div></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step" data-stage="2"><div class="pipe-dot"></div><div class="pipe-label">AI Engine</div></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step" data-stage="3"><div class="pipe-dot"></div><div class="pipe-label">YARA</div></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step" data-stage="4"><div class="pipe-dot"></div><div class="pipe-label">IOCs</div></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step" data-stage="5"><div class="pipe-dot"></div><div class="pipe-label">Timeline</div></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step" data-stage="6"><div class="pipe-dot"></div><div class="pipe-label">Report</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div class="card error-card" id="error-card" style="display:none">
+      <div class="card-body">
+        <div class="error-msg" id="error-msg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ PAGE: Results Overview ══ -->
+  <section class="page" id="page-results">
+    <div class="stats-row" id="stats-row">
+      <div class="stat-card" id="stat-severity">
+        <div class="stat-num" id="sv-score">—</div>
+        <div class="stat-label">Severity Score</div>
+        <div class="stat-sub">/10</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num red" id="sv-threats">—</div>
+        <div class="stat-label">Threats Detected</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num amber" id="sv-iocs">—</div>
+        <div class="stat-label">IOCs Extracted</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num purple" id="sv-yara">—</div>
+        <div class="stat-label">YARA Matches</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Behavior Analysis</span></div>
+        <div class="card-body" id="behavior-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Dump Metadata</span></div>
+        <div class="card-body" id="dump-meta"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="card-title">Top Threats</span></div>
+      <div class="card-body" id="top-threats"></div>
+    </div>
+  </section>
+
+  <!-- ══ PAGE: Processes ══ -->
+  <section class="page" id="page-processes">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Process List</span>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="proc-search" class="text-input mini" placeholder="Filter by name or PID...">
+          <select id="proc-filter" class="select-input">
+            <option value="all">All</option>
+            <option value="critical">Critical</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="proc-table">
+          <thead>
+            <tr>
+              <th>PID</th><th>Name</th><th>PPID</th><th>Parent</th>
+              <th>Threads</th><th>Handles</th><th>Risk Score</th><th>Level</th><th>Flags</th>
+            </tr>
+          </thead>
+          <tbody id="proc-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" id="proc-detail-card" style="display:none">
+      <div class="card-header"><span class="card-title" id="proc-detail-title">Process Detail</span></div>
+      <div class="card-body" id="proc-detail-body"></div>
+    </div>
+  </section>
+
+  <!-- ══ PAGE: IOCs ══ -->
+  <section class="page" id="page-iocs">
+    <div class="ioc-tabs">
+      <button class="ioc-tab active" data-ioc="all">All IOCs</button>
+      <button class="ioc-tab" data-ioc="ip_address">IP Addresses</button>
+      <button class="ioc-tab" data-ioc="domain">Domains</button>
+      <button class="ioc-tab" data-ioc="file_path">File Paths</button>
+      <button class="ioc-tab" data-ioc="registry_key">Registry</button>
+      <button class="ioc-tab" data-ioc="command">Commands</button>
+    </div>
+    <div class="card">
+      <div class="card-body" id="ioc-list"></div>
+    </div>
+  </section>
+
+  <!-- ══ PAGE: Timeline ══ -->
+  <section class="page" id="page-timeline">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Attack Timeline Reconstruction</span>
+        <span class="badge badge-amber" id="tl-duration">—</span>
+      </div>
+      <div class="card-body" id="timeline-body"></div>
+    </div>
+  </section>
+
+  <!-- ══ PAGE: MITRE ATT&CK ══ -->
+  <section class="page" id="page-mitre">
+    <div class="card">
+      <div class="card-header"><span class="card-title">MITRE ATT&CK Techniques Identified</span></div>
+      <div class="card-body" id="mitre-grid"></div>
+    </div>
+  </section>
+
+  <!-- ══ PAGE: Report ══ -->
+  <section class="page" id="page-report">
+    <div class="card report-card">
+      <div class="card-header"><span class="card-title">Forensic Report</span></div>
+      <div class="card-body">
+        <div class="report-hero" id="report-hero">
+          <div class="report-icon">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          </div>
+          <h2 class="report-title">PDF Forensic Report</h2>
+          <p class="report-desc">Complete investigation report including threats, IOCs, MITRE techniques, timeline and remediation steps.</p>
+          <a href="#" class="download-btn" id="download-btn" style="display:none">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download PDF Report
+          </a>
+          <div class="report-waiting" id="report-waiting">Run an analysis first to generate the report.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- No data overlay -->
+  <div class="no-data" id="no-data" style="display:none">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <p>No analysis data yet.<br>Go to <b>Analyze</b> and run an investigation first.</p>
+  </div>
+</main>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>

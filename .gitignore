@@ -1,0 +1,12 @@
+venv/
+__pycache__/
+uploads/
+reports/
+*.raw
+*.dmp
+*.mem
+*.bin
+*.vmem
+*.pdf
+*.pyc
+.env
